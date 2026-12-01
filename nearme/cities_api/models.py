@@ -5,12 +5,44 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 class Amenity(models.Model):
 
     CATEGORY_CHOICES = [
+        # Education
+        ('school', 'School'),
+        ('university', 'University'),
+        ('college', 'College'),
+        ('childcare', 'Childcare'),
+
+        # Healthcare
+        ('hospital', 'Hospital'),
+        ('doctors', 'Doctors'),
+        ('pharmacy', 'Pharmacy'),
+        ('dentist', 'Dentist'),
+
+        # Transport
+        ('transport', 'Public Transport'),
+        ('bus_stop', 'Bus Stop'),
+        ('train_station', 'Train Station'),
+
+        # Shopping
+        ('supermarket', 'Supermarket'),
+        ('convenience', 'Convenience Store'),
+        ('shopping_centre', 'Shopping Centre'),
+
+        # Recreation
+        ('park', 'Park'),
+        ('gym', 'Gym'),
+        ('sports_centre', 'Sports Centre'),
+        ('playground', 'Playground'),
+
+        # Food and entertainment
         ('cafe', 'Café'),
         ('restaurant', 'Restaurant'),
-        ('supermarket', 'Supermarket'),
-        ('park', 'Park'),
-        ('pharmacy', 'Pharmacy'),
-        ('transport', 'Public Transport'),
+        ('pub', 'Pub'),
+        ('cinema', 'Cinema'),
+
+        # Public services
+        ('library', 'Library'),
+        ('post_office', 'Post Office'),
+        ('police', 'Police Station'),
     ]
 
     name = models.CharField(max_length=100)

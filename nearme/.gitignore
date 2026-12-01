@@ -1,5 +1,37 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Django generated files
 staticfiles/
+*.log
+db.sqlite3
+
+# Large geographical datasets
+data/raw/
+*.osm.pbf
+
+# Database backups
+*.sql
+*.dump
+
+# Archives
+*.zip
+
+# macOS
 .DS_Store
+__MACOSX__/
+
+# Testing cache
+.pytest_cache/
+.coverage
+htmlcov/
