@@ -560,3 +560,13 @@ body {
         padding: 24px;
     }
 }
+
+.category-filters {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.legend-content {
+    max-height: 250px;
+    overflow-y: auto;
+}

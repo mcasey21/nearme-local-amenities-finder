@@ -66,9 +66,9 @@ class AmenityRadiusView(APIView):
                 status=400
             )
 
-        if not 0 < radius <= 20000:
+        if not 0 < radius <= 20:
             return Response(
-                {'error': 'Radius must be greater than 0 and at most 20000 km'},
+                {'error': 'Radius must be greater than 0 and at most 20km'},
                 status=400
             )
 
@@ -86,37 +86,27 @@ class AmenityRadiusView(APIView):
 
 
 class AmenityBoundingBoxView(APIView):
+
     def get(self, request):
+
         try:
             min_longitude = float(request.query_params['min_longitude'])
             min_latitude = float(request.query_params['min_latitude'])
             max_longitude = float(request.query_params['max_longitude'])
             max_latitude = float(request.query_params['max_latitude'])
+
         except (KeyError, ValueError):
             return Response(
-                {
-                    'error': (
-                        'min_longitude, min_latitude, '
-                        'max_longitude and max_latitude are required'
-                    )
-                },
+                {'error': 'Valid bounding box coordinates are required'},
                 status=400
             )
 
         if not (
-            -180 <= min_longitude <= 180
-            and -180 <= max_longitude <= 180
-            and -90 <= min_latitude <= 90
-            and -90 <= max_latitude <= 90
+            -180 <= min_longitude < max_longitude <= 180
+            and -90 <= min_latitude < max_latitude <= 90
         ):
             return Response(
-                {'error': 'Bounding box coordinates are out of range'},
-                status=400
-            )
-
-        if min_longitude >= max_longitude or min_latitude >= max_latitude:
-            return Response(
-                {'error': 'Minimum coordinates must be less than maximum coordinates'},
+                {'error': 'Invalid bounding box coordinates'},
                 status=400
             )
 
@@ -127,13 +117,25 @@ class AmenityBoundingBoxView(APIView):
             max_latitude,
         ))
 
+        bbox.srid = 4326
+
         amenities = Amenity.objects.filter(
-            location__within=bbox
+            location__intersects=bbox
+        ).order_by('id')
+
+        # Retrieve one extra record to detect truncation
+        records = list(amenities[:2001])
+
+        serializer = AmenitySerializer(
+            records[:2000],
+            many=True
         )
 
-        serializer = AmenitySerializer(amenities, many=True)
-
-        return Response(serializer.data)
+        return Response({
+            'count': len(records[:2000]),
+            'truncated': len(records) > 2000,
+            'results': serializer.data
+        })
 
 
 class NearestAmenitiesView(APIView):

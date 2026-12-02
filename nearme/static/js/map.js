@@ -1,5 +1,9 @@
 // Create the Leaflet map
-const map = L.map('map').setView([54.0066, -6.4042], 14);
+const map = L.map('map', {
+    preferCanvas: true,
+    minZoom: 6,
+    maxZoom: 19
+}).setView([53.4, -8.0], 7);
 
 // Add OpenStreetMap tiles
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -72,42 +76,132 @@ let locationMarker = null;
 const API_URL = '/api/amenities/';
 const NEAREST_URL = '/api/amenities/nearest/';
 const RADIUS_URL = '/api/amenities/radius/';
+const BBOX_URL = '/api/amenities/bbox/';
+const MIN_AMENITY_ZOOM = 12;
 
-// Load amenities from the API
+let loadingTimer;
+let activeRequest = null;
+
+const AMENITY_CATEGORIES = {
+    school:          { label: 'Schools', colour: '#2563eb' },
+    university:      { label: 'Universities', colour: '#1d4ed8' },
+    college:         { label: 'Colleges', colour: '#4338ca' },
+    childcare:       { label: 'Childcare', colour: '#ec4899' },
+
+    hospital:        { label: 'Hospitals', colour: '#dc2626' },
+    doctors:         { label: 'Doctors', colour: '#ef4444' },
+    pharmacy:        { label: 'Pharmacies', colour: '#9b59b6' },
+    dentist:         { label: 'Dentists', colour: '#db2777' },
+
+    transport:       { label: 'Public Transport', colour: '#3498db' },
+    bus_stop:        { label: 'Bus Stops', colour: '#0284c7' },
+    train_station:   { label: 'Train Stations', colour: '#0891b2' },
+
+    supermarket:     { label: 'Supermarkets', colour: '#2ecc71' },
+    convenience:     { label: 'Convenience Stores', colour: '#65a30d' },
+    shopping_centre: { label: 'Shopping Centres', colour: '#84cc16' },
+
+    park:            { label: 'Parks', colour: '#27ae60' },
+    gym:             { label: 'Gyms', colour: '#f97316' },
+    sports_centre:   { label: 'Sports Centres', colour: '#ea580c' },
+    playground:      { label: 'Playgrounds', colour: '#16a34a' },
+
+    cafe:            { label: 'Cafés', colour: '#e67e22' },
+    restaurant:      { label: 'Restaurants', colour: '#e74c3c' },
+    pub:             { label: 'Pubs', colour: '#92400e' },
+    cinema:          { label: 'Cinemas', colour: '#7c3aed' },
+
+    library:         { label: 'Libraries', colour: '#6366f1' },
+    post_office:     { label: 'Post Offices', colour: '#64748b' },
+    police:          { label: 'Police Stations', colour: '#334155' }
+};
+
+// Load amenities within the visible map area
 async function initMap() {
+
+    // Cancel any previous unfinished request
+    if (activeRequest) {
+        activeRequest.abort();
+        activeRequest = null;
+    }
+
+    // Prevent loading amenities when zoomed out
+    if (map.getZoom() < MIN_AMENITY_ZOOM) {
+
+        citiesData = [];
+
+        addMarkersToMap([]);
+
+        document.getElementById('cityCount').textContent = '0';
+
+        document.getElementById('results').textContent =
+            'Zoom in to view local amenities.';
+
+        showLoading(false);
+
+        return;
+    }
+
+    const controller = new AbortController();
+    activeRequest = controller;
+
     showLoading(true);
 
     try {
-        let allAmenities = [];
-        let nextUrl = API_URL;
 
-        // Fetch every page of amenities
-        while (nextUrl) {
-            const response = await fetch(nextUrl);
+        // Get the current geographical map boundaries
+        const bounds = map.getBounds();
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
+        const params = new URLSearchParams({
+            min_longitude: bounds.getWest(),
+            min_latitude: bounds.getSouth(),
+            max_longitude: bounds.getEast(),
+            max_latitude: bounds.getNorth()
+        });
 
-            const data = await response.json();
+        const response = await fetch(
+            `${BBOX_URL}?${params}`,
+            { signal: controller.signal }
+        );
 
-            allAmenities = allAmenities.concat(data.results || data);
-
-            nextUrl = data.next;
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
         }
 
-        citiesData = allAmenities;
+        const data = await response.json();
+
+        if (controller.signal.aborted) {
+            return;
+        }
+
+        citiesData = data.results;
 
         document.getElementById('cityCount').textContent =
-            citiesData.length;
+            citiesData.length.toLocaleString();
 
-        addMarkersToMap(citiesData);
+        // Apply existing category and text filters
+        filterAmenities();
+
+        if (data.truncated) {
+            document.getElementById('results').textContent =
+                'Too many amenities. Zoom in to see more detail.';
+        }
 
     } catch (error) {
-        console.error('Error fetching amenities:', error);
-        alert('Failed to load amenities. Make sure the API is running.');
+
+        if (error.name !== 'AbortError') {
+            console.error('Error fetching amenities:', error);
+
+            document.getElementById('results').textContent =
+                'Failed to load amenities.';
+        }
+
     } finally {
-        showLoading(false);
+
+        if (activeRequest === controller) {
+            activeRequest = null;
+            showLoading(false);
+        }
     }
 }
 
@@ -129,16 +223,8 @@ function addMarkersToMap(amenities) {
             return;
         }
 
-        const categoryColours = {
-            cafe: '#e67e22',
-            restaurant: '#e74c3c',
-            supermarket: '#2ecc71',
-            park: '#27ae60',
-            pharmacy: '#9b59b6',
-            transport: '#3498db'
-        };
-
-        const markerColour = categoryColours[amenity.category] || '#007bff';
+        const markerColour =
+            AMENITY_CATEGORIES[amenity.category]?.colour || '#007bff';
 
         const marker = L.circleMarker(
             [latitude, longitude],
@@ -179,22 +265,15 @@ function selectOrigin(amenity) {
     document.getElementById('proximityStatus').textContent =
         'Origin selected. Choose a proximity search.';
 
-    const categoryColours = {
-        cafe: '#e67e22',
-        restaurant: '#e74c3c',
-        supermarket: '#2ecc71',
-        park: '#27ae60',
-        pharmacy: '#9b59b6',
-        transport: '#3498db'
-    };
-
     Object.values(markers).forEach(marker => {
         const category = marker.amenityCategory;
-        const colour = categoryColours[category] || '#007bff';
+        const colour =
+            AMENITY_CATEGORIES[category]?.colour || '#007bff';
 
         marker.setStyle({
             fillColor: colour,
-            color: colour
+            color: colour,
+            radius: 7
         });
     });
 
@@ -454,10 +533,10 @@ document.getElementById('radiusBtn').addEventListener(
         if (
             !Number.isFinite(radiusKm) ||
             radiusKm <= 0 ||
-            radiusKm > 20000
+            radiusKm > 20
         ) {
             document.getElementById('proximityStatus').textContent =
-                'Enter a radius greater than 0 and no more than 20,000 km.';
+                'Enter a radius greater than 0 and no more than 20km.';
             return;
         }
 
@@ -530,10 +609,45 @@ document.getElementById('searchInput').addEventListener(
     filterAmenities
 );
 
-// Category checkboxes
-document.querySelectorAll('.category-filter').forEach(checkbox => {
-    checkbox.addEventListener('change', filterAmenities);
-});
+// Generate category checkboxes dynamically
+function buildCategoryFilters() {
+    const container = document.getElementById('categoryFilters');
+
+    container.innerHTML = Object.entries(AMENITY_CATEGORIES)
+        .map(([category, config]) => `
+            <label>
+                <input
+                    type="checkbox"
+                    class="category-filter"
+                    value="${category}"
+                    checked
+                >
+                ${config.label}
+            </label>
+        `).join('');
+
+    container.addEventListener('change', filterAmenities);
+}
+
+buildCategoryFilters();
+
+function buildLegend() {
+
+    const container = document.getElementById('legendContent');
+
+    container.innerHTML = Object.values(AMENITY_CATEGORIES)
+        .map(config => `
+            <div class="legend-item">
+                <span
+                    class="legend-colour"
+                    style="background: ${config.colour};"
+                ></span>
+                ${config.label}
+            </div>
+        `).join('');
+}
+
+buildLegend();
 
 // Move map to a selected amenity
 function goToAmenity(amenityId) {
@@ -553,6 +667,18 @@ function goToAmenity(amenityId) {
     }
 }
 
+const categorySelect = document.getElementById('amenityCategory');
+
+if (categorySelect) {
+
+    categorySelect.innerHTML = Object.entries(AMENITY_CATEGORIES)
+        .map(([category, config]) => `
+            <option value="${category}">
+                ${config.label}
+            </option>
+        `).join('');
+}
+
 
 // Reset map and proximity search
 document.getElementById('resetBtn').addEventListener(
@@ -570,9 +696,17 @@ document.getElementById('resetBtn').addEventListener(
         document.getElementById('radiusBtn').disabled = true;
 
         clearProximityOverlays();
-        addMarkersToMap(citiesData);
+        if (locationMarker) {
+            map.removeLayer(locationMarker);
+            locationMarker = null;
+        }
 
-        map.setView([54.0066, -6.4042], 14);
+        citiesData = [];
+        addMarkersToMap([]);
+
+        map.setView([53.4, -8.0], 7);
+
+        initMap();
     }
 );
 
@@ -685,6 +819,16 @@ if (legendToggle) {
     });
 }
 
+// Reload amenities when the visible map area changes
+map.on('moveend', () => {
+
+    clearTimeout(loadingTimer);
+
+    loadingTimer = setTimeout(() => {
+        initMap();
+    }, 350);
+
+});
 
 // Start the map
 document.addEventListener('DOMContentLoaded', initMap);
