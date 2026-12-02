@@ -570,3 +570,107 @@ body {
     max-height: 250px;
     overflow-y: auto;
 }
+
+/* Property map markers */
+
+.property-marker {
+    background: transparent;
+    border: none;
+}
+
+.property-price {
+    background: #1d4ed8;
+    color: white;
+    padding: 6px 10px;
+    border: 2px solid white;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.property-price:hover {
+    background: #1e3a8a;
+}
+
+
+/* Property information popup */
+
+.property-popup {
+    min-width: 220px;
+}
+
+.property-popup h2 {
+    color: #1d4ed8;
+    font-size: 24px;
+    margin: 8px 0;
+}
+
+.property-popup h3 {
+    font-size: 16px;
+    margin: 5px 0;
+}
+
+.property-popup p {
+    margin: 6px 0;
+}
+
+.demo-label {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.property-amenities-button {
+    width: 100%;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.property-amenities-button:hover {
+    background: #1e3a8a;
+}
+
+.property-price-icon {
+    background: transparent;
+    border: none;
+}
+
+.property-price-label {
+    display: inline-block;
+    padding: 6px 10px;
+    background: white;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 999px;
+    border: 2px solid #2563eb;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    white-space: nowrap;
+    line-height: 1;
+    position: relative;
+}
+
+.property-price-label::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-right: 2px solid #2563eb;
+    border-bottom: 2px solid #2563eb;
+    transform: translateX(-50%) rotate(45deg);
+}

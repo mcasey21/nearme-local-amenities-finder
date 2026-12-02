@@ -679,6 +679,25 @@ if (categorySelect) {
         `).join('');
 }
 
+// Colour properties based on price
+function formatPrice(price) {
+    if (!price) return '€0';
+
+    if (price >= 1000000) {
+        return `€${(price / 1000000).toFixed(1)}m`;
+    }
+
+    return `€${Math.round(price / 1000)}k`;
+}
+
+function createPriceIcon(price) {
+    return L.divIcon({
+        className: 'property-price-icon',
+        html: `<div class="property-price-label">${formatPrice(price)}</div>`,
+        iconSize: [80, 30],
+        iconAnchor: [40, 36]
+    });
+}
 
 // Reset map and proximity search
 document.getElementById('resetBtn').addEventListener(
