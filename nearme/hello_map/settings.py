@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     'mapping',
     'spatial_analysis',
     'cities_api',
+
+    'properties',
 ]
 
 MIDDLEWARE = [
