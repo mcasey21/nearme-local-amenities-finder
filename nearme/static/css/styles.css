@@ -674,3 +674,51 @@ body {
     border-bottom: 2px solid #2563eb;
     transform: translateX(-50%) rotate(45deg);
 }
+
+/* Property search filters */
+
+.property-filters form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.property-filters label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.property-filters input,
+.property-filters select {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: white;
+}
+
+.property-filters button {
+    margin-top: 6px;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: white;
+    cursor: pointer;
+}
+
+#resetPropertyFilters {
+    background: #64748b;
+}
+
+#propertyCount {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d4ed8;
+}
+
+.control-panel {
+    max-height: 85vh;
+    overflow-y: auto;
+}

@@ -1,6 +1,24 @@
 // Property API endpoint
 const PROPERTY_API_URL = '/api/properties/';
 
+const IRISH_COUNTIES = [
+    'Carlow', 'Cavan', 'Clare', 'Cork',
+    'Donegal', 'Dublin', 'Galway', 'Kerry',
+    'Kildare', 'Kilkenny', 'Laois', 'Leitrim',
+    'Limerick', 'Longford', 'Louth', 'Mayo',
+    'Meath', 'Monaghan', 'Offaly', 'Roscommon',
+    'Sligo', 'Tipperary', 'Waterford',
+    'Westmeath', 'Wexford', 'Wicklow'
+];
+
+const PROPERTY_BER_RATINGS = [
+    'A1', 'A2', 'A3',
+    'B1', 'B2', 'B3',
+    'C1', 'C2', 'C3',
+    'D1', 'D2',
+    'E1', 'E2', 'F', 'G', 'Unknown'
+];
+
 // Store property data
 let propertiesData = [];
 
@@ -12,18 +30,35 @@ const propertyLayer = L.markerClusterGroup({
 }).addTo(map);
 
 
-// Load properties from the API
-async function loadProperties() {
+// Track active property requests
+let activePropertyRequest = null;
+
+// Load properties using optional search filters
+async function loadProperties(params = new URLSearchParams()) {
+
+    if (activePropertyRequest) {
+        activePropertyRequest.abort();
+    }
+
+    const controller = new AbortController();
+    activePropertyRequest = controller;
+
+    const countElement = document.getElementById('propertyCount');
+
+    countElement.textContent = 'Searching properties...';
 
     try {
 
         let allProperties = [];
-        let nextUrl = PROPERTY_API_URL;
 
-        // Retrieve all pages of property listings
+        let nextUrl = `${PROPERTY_API_URL}?${params.toString()}`;
+
+        // Retrieve all matching pages
         while (nextUrl) {
 
-            const response = await fetch(nextUrl);
+            const response = await fetch(nextUrl, {
+                signal: controller.signal
+            });
 
             if (!response.ok) {
                 throw new Error(`HTTP error: ${response.status}`);
@@ -38,9 +73,16 @@ async function loadProperties() {
             nextUrl = data.next || null;
         }
 
+        if (controller.signal.aborted) {
+            return;
+        }
+
         propertiesData = allProperties;
 
         displayPropertyMarkers(propertiesData);
+
+        countElement.textContent =
+            `${propertiesData.length.toLocaleString()} properties found`;
 
         console.log(
             `Loaded ${propertiesData.length} properties`
@@ -48,7 +90,19 @@ async function loadProperties() {
 
     } catch (error) {
 
-        console.error('Error loading properties:', error);
+        if (error.name !== 'AbortError') {
+
+            console.error('Error loading properties:', error);
+
+            countElement.textContent =
+                'Failed to load properties.';
+        }
+
+    } finally {
+
+        if (activePropertyRequest === controller) {
+            activePropertyRequest = null;
+        }
     }
 }
 
@@ -187,6 +241,95 @@ function createPropertyPopup(property) {
     `;
 }
 
+// Populate property filter dropdowns
+function populatePropertyFilters() {
+
+    const countySelect =
+        document.getElementById('propertyCounty');
+
+    const berSelect =
+        document.getElementById('berRating');
+
+    IRISH_COUNTIES.forEach(county => {
+
+        countySelect.add(
+            new Option(county, county)
+        );
+
+    });
+
+    PROPERTY_BER_RATINGS.forEach(rating => {
+
+        berSelect.add(
+            new Option(rating, rating)
+        );
+
+    });
+}
+
+// Collect property search parameters
+function getPropertySearchParams() {
+
+    const params = new URLSearchParams();
+
+    const fields = {
+        propertyCounty: 'county',
+        propertySearch: 'search',
+        minPrice: 'price__gte',
+        maxPrice: 'price__lte',
+        minBedrooms: 'bedrooms__gte',
+        minBathrooms: 'bathrooms__gte',
+        propertyType: 'property_type',
+        berRating: 'ber_rating',
+        minFloorArea: 'floor_area__gte'
+    };
+
+    Object.entries(fields).forEach(([elementId, apiField]) => {
+
+        const value = document.getElementById(elementId)
+            .value.trim();
+
+        if (value !== '') {
+            params.set(apiField, value);
+        }
+
+    });
+
+    return params;
+}
+
+
+// Apply property filters
+function applyPropertyFilters(event) {
+
+    event.preventDefault();
+
+    const minPrice = document.getElementById('minPrice').value;
+    const maxPrice = document.getElementById('maxPrice').value;
+
+    if (
+        minPrice !== '' &&
+        maxPrice !== '' &&
+        Number(minPrice) > Number(maxPrice)
+    ) {
+        document.getElementById('propertyCount').textContent =
+            'Minimum price cannot exceed maximum price.';
+
+        return;
+    }
+
+    loadProperties(getPropertySearchParams());
+}
+
+
+// Reset property filters
+function resetPropertyFilters() {
+
+    document.getElementById('propertyFilterForm').reset();
+
+    loadProperties();
+}
+
 
 // Reuse existing NearMe proximity functionality
 function analysePropertyLocation(propertyId) {
@@ -217,8 +360,16 @@ function analysePropertyLocation(propertyId) {
 }
 
 
-// Load properties when the application starts
-document.addEventListener(
-    'DOMContentLoaded',
-    loadProperties
-);
+document.addEventListener('DOMContentLoaded', () => {
+
+    populatePropertyFilters();
+
+    document.getElementById('propertyFilterForm')
+        .addEventListener('submit', applyPropertyFilters);
+
+    document.getElementById('resetPropertyFilters')
+        .addEventListener('click', resetPropertyFilters);
+
+    loadProperties();
+
+});

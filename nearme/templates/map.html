@@ -83,6 +83,71 @@
 
     <!-- Main control panel -->
     <div class="control-panel">
+        <!-- Property search and filtering -->
+        <section class="property-filters">
+
+            <h3>Find Properties</h3>
+
+            <form id="propertyFilterForm">
+
+                <label for="propertyCounty">County</label>
+                <select id="propertyCounty">
+                    <option value="">All Counties</option>
+                </select>
+
+                <label for="propertySearch">Location</label>
+                <input
+                    type="text"
+                    id="propertySearch"
+                    placeholder="Search town or address..."
+                >
+
+                <label for="minPrice">Minimum Price (€)</label>
+                <input type="number" id="minPrice" min="0" step="5000">
+
+                <label for="maxPrice">Maximum Price (€)</label>
+                <input type="number" id="maxPrice" min="0" step="5000">
+
+                <label for="minBedrooms">Minimum Bedrooms</label>
+                <input type="number" id="minBedrooms" min="1" max="10">
+
+                <label for="minBathrooms">Minimum Bathrooms</label>
+                <input type="number" id="minBathrooms" min="1" max="10">
+
+                <label for="propertyType">Property Type</label>
+                <select id="propertyType">
+                    <option value="">Any Type</option>
+                    <option value="detached">Detached</option>
+                    <option value="semi_detached">Semi-Detached</option>
+                    <option value="terraced">Terraced</option>
+                    <option value="apartment">Apartment</option>
+                    <option value="bungalow">Bungalow</option>
+                    <option value="duplex">Duplex</option>
+                </select>
+
+                <label for="berRating">BER Rating</label>
+                <select id="berRating">
+                    <option value="">Any Rating</option>
+                </select>
+
+                <label for="minFloorArea">Minimum Floor Area (m²)</label>
+                <input type="number" id="minFloorArea" min="0">
+
+                <button type="submit">
+                    Search Properties
+                </button>
+
+                <button type="button" id="resetPropertyFilters">
+                    Reset Property Filters
+                </button>
+
+            </form>
+
+            <p id="propertyCount" role="status"></p>
+
+        </section>
+
+        <hr>
 
         <h3>Find Local Amenities</h3>
 
