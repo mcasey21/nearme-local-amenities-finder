@@ -722,3 +722,104 @@ body {
     max-height: 85vh;
     overflow-y: auto;
 }
+
+/* Spatial property requirements */
+
+.spatial-filter-description {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+#spatialPropertyFilters {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.spatial-filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.spatial-filter-row:last-child {
+    border-bottom: none;
+}
+
+.spatial-filter-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.spatial-filter-row input[type="checkbox"] {
+    width: auto;
+    accent-color: #1d4ed8;
+}
+
+.spatial-filter-row select {
+    width: 85px;
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 6px;
+}
+
+.spatial-filter-row select:disabled {
+    background: #f1f5f9;
+    opacity: 0.6;
+}
+
+/* Lifestyle preferences */
+
+.lifestyle-weight-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    padding: 8px 0;
+}
+
+.lifestyle-weight-row span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d4ed8;
+}
+
+.lifestyle-weight-row input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 0;
+    accent-color: #1d4ed8;
+}
+
+
+/* Property lifestyle score */
+
+.lifestyle-score {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    color: #166534;
+}
+
+.lifestyle-score-track {
+    height: 7px;
+    background: #dcfce7;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.lifestyle-score-fill {
+    height: 100%;
+    background: #16a34a;
+    border-radius: 10px;
+}

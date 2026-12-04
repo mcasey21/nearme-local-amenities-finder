@@ -7,6 +7,9 @@ class PropertySerializer(serializers.ModelSerializer):
 
     latitude = serializers.FloatField(read_only=True)
     longitude = serializers.FloatField(read_only=True)
+    lifestyle_score = serializers.FloatField(
+        read_only=True
+    )
 
     property_type_display = serializers.CharField(
         source='get_property_type_display',
@@ -37,4 +40,5 @@ class PropertySerializer(serializers.ModelSerializer):
             'longitude',
             'created_at',
             'updated_at',
+            'lifestyle_score',
         ]

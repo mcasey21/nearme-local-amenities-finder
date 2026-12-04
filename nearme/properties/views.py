@@ -3,8 +3,27 @@ from rest_framework import generics, filters
 
 from .models import Property
 from .serializers import PropertySerializer
+from .filters import PropertyFilter
 
+# Prioritise lifestyle suitability when enabled
+class PropertyOrderingFilter(filters.OrderingFilter):
 
+    def get_ordering(self, request, queryset, view):
+
+        if 'lifestyle_score' in queryset.query.annotations:
+
+            return [
+                '-lifestyle_score',
+                'price',
+                'id'
+            ]
+
+        return super().get_ordering(
+            request,
+            queryset,
+            view
+        )
+    
 # Retrieve and filter property listings
 class PropertyListView(generics.ListAPIView):
 
@@ -14,19 +33,10 @@ class PropertyListView(generics.ListAPIView):
     filter_backends = [
         DjangoFilterBackend,
         filters.SearchFilter,
-        filters.OrderingFilter,
+        PropertyOrderingFilter,
     ]
 
-    filterset_fields = {
-        'county': ['exact'],
-        'town': ['exact'],
-        'property_type': ['exact'],
-        'price': ['gte', 'lte'],
-        'bedrooms': ['exact', 'gte'],
-        'bathrooms': ['exact', 'gte'],
-        'floor_area': ['gte', 'lte'],
-        'ber_rating': ['exact'],
-    }
+    filterset_class = PropertyFilter
 
     search_fields = [
         'title',

@@ -133,6 +133,37 @@
                 <label for="minFloorArea">Minimum Floor Area (m²)</label>
                 <input type="number" id="minFloorArea" min="0">
 
+                <hr>
+
+                <h4>Nearby Amenity Requirements</h4>
+
+                <p class="spatial-filter-description">
+                    Select amenities you want near your property
+                    and choose a maximum distance.
+                </p>
+
+                <div id="spatialPropertyFilters"></div>
+                <hr>
+
+                <h4>Lifestyle Preferences</h4>
+
+                <label for="lifestyleProfile">Lifestyle Profile</label>
+
+                <select id="lifestyleProfile">
+                    <option value="none">Disabled</option>
+                    <option value="family">Family</option>
+                    <option value="commuter">Commuter</option>
+                    <option value="active">Active Lifestyle</option>
+                    <option value="custom">Custom</option>
+                </select>
+
+                <p class="spatial-filter-description">
+                    Choose how important each category is to you.
+                    0 means unimportant, 5 means very important.
+                </p>
+
+                <div id="lifestyleWeights"></div>
+
                 <button type="submit">
                     Search Properties
                 </button>

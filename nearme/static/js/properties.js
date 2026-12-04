@@ -19,6 +19,21 @@ const PROPERTY_BER_RATINGS = [
     'E1', 'E2', 'F', 'G', 'Unknown'
 ];
 
+const LIFESTYLE_CATEGORIES = {
+    education: 'Education',
+    transport: 'Public Transport',
+    shopping: 'Shopping',
+    healthcare: 'Healthcare',
+    recreation: 'Recreation'
+};
+
+const LIFESTYLE_PROFILES = {
+    none: [0, 0, 0, 0, 0],
+    family: [5, 2, 3, 4, 4],
+    commuter: [2, 5, 3, 1, 2],
+    active: [1, 2, 2, 2, 5]
+};
+
 // Store property data
 let propertiesData = [];
 
@@ -198,6 +213,27 @@ function createPropertyPopup(property) {
                 : ''}
 
             <h2>${formatPropertyPrice(property.price)}</h2>
+            ${property.lifestyle_score != null ? `
+                <div class="lifestyle-score">
+                    <strong>
+                        ${Math.round(property.lifestyle_score)}%
+                        Lifestyle Match
+                    </strong>
+
+                    <div class="lifestyle-score-track">
+                        <div
+                            class="lifestyle-score-fill"
+                            style="width: ${Math.max(
+                                0,
+                                Math.min(
+                                    100,
+                                    Number(property.lifestyle_score)
+                                )
+                            )}%"
+                        ></div>
+                    </div>
+                </div>
+            ` : ''}
 
             <h3>${escapePropertyText(property.title)}</h3>
 
@@ -267,11 +303,153 @@ function populatePropertyFilters() {
     });
 }
 
-// Collect property search parameters
+// Generate spatial amenity filters
+function buildSpatialPropertyFilters() {
+
+    const container = document.getElementById(
+        'spatialPropertyFilters'
+    );
+
+    container.innerHTML = Object.entries(AMENITY_CATEGORIES)
+        .map(([category, config]) => `
+
+            <div class="spatial-filter-row">
+
+                <label>
+                    <input
+                        type="checkbox"
+                        class="spatial-property-filter"
+                        value="${category}"
+                    >
+                    ${config.label}
+                </label>
+
+                <select
+                    class="spatial-distance"
+                    id="distance_${category}"
+                    disabled
+                >
+                    <option value="250">250 m</option>
+                    <option value="500">500 m</option>
+                    <option value="1000" selected>1 km</option>
+                    <option value="2000">2 km</option>
+                    <option value="3000">3 km</option>
+                    <option value="5000">5 km</option>
+                    <option value="10000">10 km</option>
+                    <option value="20000">20 km</option>
+                </select>
+
+            </div>
+
+        `).join('');
+
+    // Enable distance selection when an amenity is selected
+    container.querySelectorAll(
+        '.spatial-property-filter'
+    ).forEach(checkbox => {
+
+        checkbox.addEventListener('change', () => {
+
+            const distanceSelect = document.getElementById(
+                `distance_${checkbox.value}`
+            );
+
+            distanceSelect.disabled = !checkbox.checked;
+
+        });
+
+    });
+}
+
+// Generate lifestyle preference sliders
+function buildLifestyleFilters() {
+
+    const container = document.getElementById(
+        'lifestyleWeights'
+    );
+
+    const profileSelect = document.getElementById(
+        'lifestyleProfile'
+    );
+
+    container.innerHTML = Object.entries(
+        LIFESTYLE_CATEGORIES
+    ).map(([category, label]) => `
+
+        <div class="lifestyle-weight-row">
+
+            <label for="weight_${category}">
+                ${label}
+            </label>
+
+            <span id="weightValue_${category}">
+                0
+            </span>
+
+            <input
+                type="range"
+                id="weight_${category}"
+                class="lifestyle-slider"
+                min="0"
+                max="5"
+                value="0"
+                data-category="${category}"
+            >
+
+        </div>
+
+    `).join('');
+
+
+    // Apply preset lifestyle profiles
+    profileSelect.addEventListener('change', () => {
+
+        const weights = LIFESTYLE_PROFILES[
+            profileSelect.value
+        ];
+
+        if (!weights) {
+            return;
+        }
+
+        Object.keys(LIFESTYLE_CATEGORIES)
+            .forEach((category, index) => {
+
+                document.getElementById(
+                    `weight_${category}`
+                ).value = weights[index];
+
+                document.getElementById(
+                    `weightValue_${category}`
+                ).textContent = weights[index];
+
+            });
+    });
+
+
+    // Switch to custom profile when sliders change
+    container.querySelectorAll('.lifestyle-slider')
+        .forEach(slider => {
+
+            slider.addEventListener('input', () => {
+
+                profileSelect.value = 'custom';
+
+                document.getElementById(
+                    `weightValue_${slider.dataset.category}`
+                ).textContent = slider.value;
+
+            });
+
+        });
+}
+
+/// Collect standard and spatial property filters
 function getPropertySearchParams() {
 
     const params = new URLSearchParams();
 
+    // Standard property filters
     const fields = {
         propertyCounty: 'county',
         propertySearch: 'search',
@@ -292,6 +470,40 @@ function getPropertySearchParams() {
         if (value !== '') {
             params.set(apiField, value);
         }
+
+    });
+
+    // Spatial amenity requirements
+    const selectedAmenities = document.querySelectorAll(
+        '.spatial-property-filter:checked'
+    );
+
+    selectedAmenities.forEach(checkbox => {
+
+        const category = checkbox.value;
+
+        const distance = document.getElementById(
+            `distance_${category}`
+        ).value;
+
+        params.set(`near_${category}`, distance);
+
+    });
+
+    // Include lifestyle preferences
+    document.querySelectorAll('.lifestyle-slider')
+        .forEach(slider => {
+
+            const weight = Number(slider.value);
+
+            if (weight > 0) {
+
+                params.set(
+                    `weight_${slider.dataset.category}`,
+                    weight
+                );
+
+            }
 
     });
 
@@ -322,14 +534,30 @@ function applyPropertyFilters(event) {
 }
 
 
-// Reset property filters
 function resetPropertyFilters() {
 
-    document.getElementById('propertyFilterForm').reset();
+    document.getElementById(
+        'propertyFilterForm'
+    ).reset();
+
+    document.querySelectorAll('.spatial-distance')
+        .forEach(select => {
+            select.disabled = true;
+        });
+
+    document.querySelectorAll('.lifestyle-slider')
+        .forEach(slider => {
+
+            slider.value = 0;
+
+            document.getElementById(
+                `weightValue_${slider.dataset.category}`
+            ).textContent = '0';
+
+        });
 
     loadProperties();
 }
-
 
 // Reuse existing NearMe proximity functionality
 function analysePropertyLocation(propertyId) {
@@ -363,6 +591,10 @@ function analysePropertyLocation(propertyId) {
 document.addEventListener('DOMContentLoaded', () => {
 
     populatePropertyFilters();
+
+    buildSpatialPropertyFilters();
+
+    buildLifestyleFilters();
 
     document.getElementById('propertyFilterForm')
         .addEventListener('submit', applyPropertyFilters);
