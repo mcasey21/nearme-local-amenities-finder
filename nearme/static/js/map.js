@@ -305,37 +305,31 @@ function createPopupContent(amenity) {
     `;
 }
 
-
-// Format population numbers
-function formatNumber(number) {
-    return Number(number || 0).toLocaleString();
-}
-
-// Clear previous proximity overlays
+// Clear previous proximity search results
 function clearProximityOverlays() {
+
     proximityMarkers.clearLayers();
 
     if (radiusCircle) {
         map.removeLayer(radiusCircle);
         radiusCircle = null;
     }
-
 }
 
-
+// Run proximity search
 async function runProximitySearch(url, payload, mode) {
     if (!selectedOrigin) {
         return;
     }
 
     showLoading(true);
-    clearProximityOverlays();
 
     document.getElementById('proximityResults').innerHTML = '';
     document.getElementById('proximityStatus').textContent =
         'Searching...';
 
     try {
+        clearProximityOverlays();
         let response;
 
         if (mode === 'nearest') {
@@ -397,17 +391,6 @@ async function runProximitySearch(url, payload, mode) {
             map.fitBounds(radiusCircle.getBounds(), {
                 padding: [30, 30]
             });
-        } else if (proximityMarkers.getLayers().length > 0) {
-            const bounds = L.featureGroup(
-                proximityMarkers.getLayers()
-            ).getBounds();
-
-            if (bounds.isValid()) {
-                map.fitBounds(bounds, {
-                    padding: [30, 30],
-                    maxZoom: 10
-                });
-            }
         }
 
     } catch (error) {
@@ -447,14 +430,18 @@ function displayProximityResults(results, mode) {
             return '';
         }
 
+        // Use the original amenity category colour
+        const markerColour =
+            AMENITY_CATEGORIES[amenity.category]?.colour || '#007bff';
+
         const marker = L.circleMarker(
             [latitude, longitude],
             {
-                radius: 9,
-                color: mode === 'nearest' ? '#6a1b9a' : '#c0392b',
+                radius: 7,
+                color: markerColour,
                 weight: 2,
-                fillColor: mode === 'nearest' ? '#9b59b6' : '#e74c3c',
-                fillOpacity: 0.9
+                fillColor: markerColour,
+                fillOpacity: 0.8
             }
         );
 
@@ -489,7 +476,7 @@ function displayProximityResults(results, mode) {
 
 // Move to a proximity result
 function goToProximityCity(latitude, longitude, index) {
-    map.setView([latitude, longitude], 9);
+    map.setView([latitude, longitude], map.getZoom());
 
     const resultMarkers = proximityMarkers.getLayers();
     if (resultMarkers[index]) {
@@ -679,7 +666,7 @@ if (categorySelect) {
         `).join('');
 }
 
-// Colour properties based on price
+// Format price
 function formatPrice(price) {
     if (!price) return '€0';
 

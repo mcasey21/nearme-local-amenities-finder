@@ -3,333 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>NearMe - Ireland Amenities Finder</title>
-
+    <title>NearMe Property</title>
     {% load static %}
-
-    <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
-
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-    <link rel="stylesheet"
-        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-
-    <link rel="stylesheet"
-        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="{% static 'css/property-layout.css' %}">
 </head>
-
 <body>
-
-    <!-- Interactive map -->
-    <div id="map"></div>
-
-    <!-- Application footer -->
-    <footer class="app-footer">
-
-        <div class="footer-brand">
-            <strong>NearMe</strong>
-            <span>Ireland Amenities Finder</span>
-        </div>
-
-        <div class="footer-auth">
-
-            {% if user.is_authenticated %}
-
-                <span class="user-status">
-                    <span class="status-dot"></span>
-                    {{ user.username }}
-                </span>
-
-                {% if user.is_staff %}
-
-                    <a href="/admin/" class="footer-button admin-button">
-                        Admin Dashboard
-                    </a>
-
-                    <button id="addAmenityBtn" class="footer-button add-button">
-                        + Add Amenity
-                    </button>
-
-                {% endif %}
-
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-
-                    <button type="submit" class="footer-button logout-button">
-                        Sign Out
-                    </button>
-                </form>
-
-            {% else %}
-
-                <a href="{% url 'login' %}" class="footer-button login-button">
-                    Sign In
-                </a>
-
+<header class="app-header">
+    <a class="brand" href="/">
+        <span class="brand-icon" aria-hidden="true">⌂</span>
+        <span>NearMe Property</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-active" id="searchNav">Find a Property</button>
+        <button type="button" id="explorerNav">Neighbourhood Explorer</button>
+    </nav>
+    <div class="account-actions">
+        {% if user.is_authenticated %}
+            {% if user.is_staff %}
+                <a href="/admin/">Admin</a>
+                <button type="button" id="addAmenityBtn">Add Amenity</button>
             {% endif %}
-
-        </div>
-
-    </footer>
-
-    <!-- CSRF token for API requests -->
-    <form style="display: none;">
-        {% csrf_token %}
-    </form>
-
-    <!-- Main control panel -->
-    <div class="control-panel">
-        <!-- Property search and filtering -->
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign Out</button></form>
+        {% else %}
+            <a href="{% url 'login' %}">Sign In</a>
+        {% endif %}
+    </div>
+</header>
+<form hidden>{% csrf_token %}</form>
+<div class="mobile-tabs" aria-label="Choose view">
+    <button type="button" data-view="filters">Filters</button>
+    <button type="button" data-view="list">Results</button>
+    <button type="button" data-view="map" class="active">Map</button>
+</div>
+<main class="workspace" data-mobile-view="map">
+    <aside class="filter-panel control-panel" aria-label="Search filters">
         <section class="property-filters">
-
-            <h3>Find Properties</h3>
-
+            <h2>Property Filters</h2>
             <form id="propertyFilterForm">
-
-                <label for="propertyCounty">County</label>
-                <select id="propertyCounty">
-                    <option value="">All Counties</option>
-                </select>
-
-                <label for="propertySearch">Location</label>
-                <input
-                    type="text"
-                    id="propertySearch"
-                    placeholder="Search town or address..."
-                >
-
-                <label for="minPrice">Minimum Price (€)</label>
-                <input type="number" id="minPrice" min="0" step="5000">
-
-                <label for="maxPrice">Maximum Price (€)</label>
-                <input type="number" id="maxPrice" min="0" step="5000">
-
-                <label for="minBedrooms">Minimum Bedrooms</label>
-                <input type="number" id="minBedrooms" min="1" max="10">
-
-                <label for="minBathrooms">Minimum Bathrooms</label>
-                <input type="number" id="minBathrooms" min="1" max="10">
-
-                <label for="propertyType">Property Type</label>
-                <select id="propertyType">
-                    <option value="">Any Type</option>
-                    <option value="detached">Detached</option>
-                    <option value="semi_detached">Semi-Detached</option>
-                    <option value="terraced">Terraced</option>
-                    <option value="apartment">Apartment</option>
-                    <option value="bungalow">Bungalow</option>
-                    <option value="duplex">Duplex</option>
-                </select>
-
-                <label for="berRating">BER Rating</label>
-                <select id="berRating">
-                    <option value="">Any Rating</option>
-                </select>
-
-                <label for="minFloorArea">Minimum Floor Area (m²)</label>
-                <input type="number" id="minFloorArea" min="0">
-
-                <hr>
-
-                <h4>Nearby Amenity Requirements</h4>
-
-                <p class="spatial-filter-description">
-                    Select amenities you want near your property
-                    and choose a maximum distance.
-                </p>
-
-                <div id="spatialPropertyFilters"></div>
-                <hr>
-
-                <h4>Lifestyle Preferences</h4>
-
-                <label for="lifestyleProfile">Lifestyle Profile</label>
-
-                <select id="lifestyleProfile">
-                    <option value="none">Disabled</option>
-                    <option value="family">Family</option>
-                    <option value="commuter">Commuter</option>
-                    <option value="active">Active Lifestyle</option>
-                    <option value="custom">Custom</option>
-                </select>
-
-                <p class="spatial-filter-description">
-                    Choose how important each category is to you.
-                    0 means unimportant, 5 means very important.
-                </p>
-
-                <div id="lifestyleWeights"></div>
-
-                <button type="submit">
-                    Search Properties
-                </button>
-
-                <button type="button" id="resetPropertyFilters">
-                    Reset Property Filters
-                </button>
-
+                <details open>
+                    <summary>Location &amp; Price</summary>
+                    <div class="filter-content">
+                        <label for="propertyCounty">County</label>
+                        <select id="propertyCounty"><option value="">All Counties</option></select>
+                        <label for="propertySearch">Location</label>
+                        <input type="text" id="propertySearch" placeholder="Town or address...">
+                        <label for="minPrice">Price range (€)</label>
+                        <div class="field-pair">
+                            <input type="number" id="minPrice" min="0" step="5000" placeholder="Min" aria-label="Minimum price">
+                            <input type="number" id="maxPrice" min="0" step="5000" placeholder="Max" aria-label="Maximum price">
+                        </div>
+                    </div>
+                </details>
+                <details open>
+                    <summary>Property Details</summary>
+                    <div class="filter-content">
+                        <div class="field-pair">
+                            <div><label for="minBedrooms">Bedrooms (min)</label><input type="number" id="minBedrooms" min="1" max="10" placeholder="Any"></div>
+                            <div><label for="minBathrooms">Bathrooms (min)</label><input type="number" id="minBathrooms" min="1" max="10" placeholder="Any"></div>
+                        </div>
+                        <label for="propertyType">Property Type</label>
+                        <select id="propertyType">
+                            <option value="">Any Type</option><option value="detached">Detached</option><option value="semi_detached">Semi-Detached</option><option value="terraced">Terraced</option><option value="apartment">Apartment</option><option value="bungalow">Bungalow</option><option value="duplex">Duplex</option>
+                        </select>
+                        <label for="berRating">BER Rating</label>
+                        <select id="berRating"><option value="">Any Rating</option></select>
+                        <label for="minFloorArea">Minimum Floor Area (m²)</label>
+                        <input type="number" id="minFloorArea" min="0" placeholder="Any size">
+                    </div>
+                </details>
+                <details>
+                    <summary>Nearby Amenities</summary>
+                    <div class="filter-content">
+                        <p class="muted">Require amenities within selected straight-line distances.</p>
+                        <div id="spatialPropertyFilters"></div>
+                    </div>
+                </details>
+                <details>
+                    <summary>Lifestyle Preferences</summary>
+                    <div class="filter-content">
+                        <label for="lifestyleProfile">Lifestyle Profile</label>
+                        <select id="lifestyleProfile"><option value="none">Disabled</option><option value="family">Family</option><option value="commuter">Commuter</option><option value="active">Active Lifestyle</option><option value="custom">Custom</option></select>
+                        <p class="muted">Set priorities from 0 (unimportant) to 5 (very important).</p>
+                        <div id="lifestyleWeights"></div>
+                    </div>
+                </details>
+                <div class="filter-actions">
+                    <button class="primary" type="submit">Search Properties</button>
+                    <button class="secondary" type="button" id="resetPropertyFilters">Reset Filters</button>
+                </div>
             </form>
-
-            <p id="propertyCount" role="status"></p>
-
+            <p id="propertyCount" role="status" class="muted"></p>
         </section>
-
-        <hr>
-
-        <h3>Find Local Amenities</h3>
-
-        <input
-            type="text"
-            id="searchInput"
-            class="search-box"
-            placeholder="Search visible amenities..."
-        >
-
-        <h4>Filter by Category</h4>
-
-        <!-- Categories generated dynamically by JavaScript -->
-        <div class="category-filters" id="categoryFilters"></div>
-
-        <hr>
-
-        <!-- Spatial proximity search -->
-        <h3>Spatial Proximity Search</h3>
-
-        <p id="originStatus">
-            Select an amenity marker or click the map to choose a search origin.
-        </p>
-
-        <button id="nearestBtn" disabled>
-            Find 10 Nearest Amenities
-        </button>
-
-        <div class="radius-controls">
-
-            <label for="radiusInput">Search radius (km)</label>
-
-            <input
-                type="number"
-                id="radiusInput"
-                value="2"
-                min="0.1"
-                max="20"
-                step="0.1"
-            >
-
-            <button id="radiusBtn" disabled>
-                Search Radius
-            </button>
-
+        <section id="explorerSection" class="explorer-section" hidden>
+            <h2>Neighbourhood Explorer</h2>
+            <p class="muted">Click the map to select a location, then explore nearby amenities.</p>
+            <label for="searchInput">Find visible amenities</label>
+            <input id="searchInput" type="text" placeholder="Search amenities...">
+            <details><summary>Map amenity categories</summary><div id="categoryFilters" class="category-filters"></div></details>
+            <p id="originStatus">Select an amenity marker or click the map.</p>
+            <button type="button" id="nearestBtn" class="primary" disabled>Find 10 Nearest Amenities</button>
+            <div class="radius-controls">
+                <label for="radiusInput">Search radius (km)</label>
+                <input type="number" id="radiusInput" value="2" min="0.1" max="20" step="0.1">
+                <button type="button" id="radiusBtn" class="secondary" disabled>Search Radius</button>
+            </div>
+            <div id="proximityStatus" role="status"></div>
+            <div id="proximityResults"></div>
+            <button type="button" id="resetBtn" class="secondary">Reset Map View</button>
+            <div id="results"></div>
+        </section>
+    </aside>
+    <section class="list-panel" aria-label="Property results">
+        <header class="list-header">
+            <h2 id="listingTitle">Properties</h2>
+            <p class="muted">Demonstration listings, not actual offers for sale.</p>
+            <label for="listingSort" class="sr-only">Sort properties</label>
+            <select id="listingSort"><option value="recommended">Recommended</option><option value="match">Highest Match</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option></select>
+        </header>
+        <div id="propertyList" class="property-list" aria-live="polite"></div>
+        <div id="listingPagination" class="pagination"></div>
+    </section>
+    <section class="map-panel" aria-label="Interactive map">
+        <div id="map"></div>
+        <div class="map-toolbar">
+            <button type="button" id="toggleProperties" aria-pressed="true">Properties</button>
+            <button type="button" id="toggleAmenities" aria-pressed="false">Amenities</button>
+            <button type="button" id="showSchools" aria-pressed="false">Schools</button>
+            <button type="button" id="showTransport" aria-pressed="false">Transport</button>
+            <button type="button" id="legendToggle" aria-expanded="false">Layers <span id="legendArrow">▼</span></button>
         </div>
-
-        <div id="proximityStatus" role="status"></div>
-        <div id="proximityResults"></div>
-
-        <hr>
-
-        <button id="resetBtn">Reset View</button>
-
-        <div id="results"></div>
-
-    </div>
-
-    <!-- Admin amenity creation panel -->
-    {% if user.is_staff %}
-
-        <div
-            id="amenityFormPanel"
-            class="amenity-form-panel"
-            style="display: none;"
-        >
-
-            <h3>Add New Amenity</h3>
-
-            <form id="amenityForm">
-
-                {% csrf_token %}
-
-                <label for="amenityName">Name</label>
-                <input type="text" id="amenityName" required>
-
-                <label for="amenityCategory">Category</label>
-
-                <!-- Options generated dynamically by JavaScript -->
-                <select id="amenityCategory" required></select>
-
-                <label for="amenityAddress">Address</label>
-                <input type="text" id="amenityAddress">
-
-                <label for="amenityDescription">Description</label>
-                <textarea id="amenityDescription"></textarea>
-
-                <p id="amenityFormStatus"></p>
-
-                <button type="submit">
-                    Save Amenity
-                </button>
-
-                <button type="button" id="cancelAmenityBtn">
-                    Cancel
-                </button>
-
-            </form>
-
-        </div>
-
-    {% endif %}
-
-    <!-- Map information panel -->
-    <div class="info-box">
-
-        <h4>Map Information</h4>
-
-        <p>
-            Amenities loaded:
-            <strong id="cityCount">0</strong>
-        </p>
-
-        <p>
-            Zoom in to view amenities across Ireland.
-        </p>
-
-        <p>
-            Click anywhere on the map to choose a search origin,
-            or click an amenity marker.
-        </p>
-
-        <hr>
-
-        <!-- Map legend -->
-        <div class="legend-container">
-
-            <button id="legendToggle" class="legend-toggle">
-                Map Legend <span id="legendArrow">▼</span>
-            </button>
-
-            <!-- Legend generated dynamically by JavaScript -->
+        <div class="map-legend" id="mapLegend" hidden>
+            <h3>Amenity Legend</h3>
             <div id="legendContent" class="legend-content"></div>
-
         </div>
-
-    </div>
-
-    <!-- Loading indicator -->
-    <div class="loading" id="loading">
-        Loading amenities data...
-    </div>
-
-    <!-- JavaScript dependencies -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
-    <script src="{% static 'js/map.js' %}"></script>
-
-    <script src="{% static 'js/properties.js' %}"></script>
-
+        <div class="map-status">Amenities loaded: <strong id="cityCount">0</strong><br><span>Zoom in to view amenities.</span></div>
+        <div class="loading" id="loading">Loading amenities...</div>
+        {% if user.is_staff %}
+        <div id="amenityFormPanel" class="amenity-form-panel" style="display: none;">
+            <h3>Add New Amenity</h3>
+            <form id="amenityForm">{% csrf_token %}
+                <label for="amenityName">Name</label><input id="amenityName" required>
+                <label for="amenityCategory">Category</label><select id="amenityCategory" required></select>
+                <label for="amenityAddress">Address</label><input id="amenityAddress">
+                <label for="amenityDescription">Description</label><textarea id="amenityDescription"></textarea>
+                <p id="amenityFormStatus"></p>
+                <button type="submit" class="primary">Save Amenity</button><button type="button" id="cancelAmenityBtn" class="secondary">Cancel</button>
+            </form>
+        </div>
+        {% endif %}
+    </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+<script src="{% static 'js/properties.js' %}"></script>
+<script src="{% static 'js/property-layout.js' %}"></script>
 </body>
 </html>

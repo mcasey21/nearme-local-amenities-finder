@@ -96,6 +96,8 @@ async function loadProperties(params = new URLSearchParams()) {
 
         displayPropertyMarkers(propertiesData);
 
+        renderPropertyList(true);
+
         countElement.textContent =
             `${propertiesData.length.toLocaleString()} properties found`;
 
@@ -187,12 +189,19 @@ function displayPropertyMarkers(properties) {
 
         const marker = L.marker(
             [latitude, longitude],
-            { icon: icon }
+            {
+                icon: icon,
+                propertyId: property.id
+            }
         );
 
         marker.bindPopup(
             createPropertyPopup(property)
         );
+
+        marker.on('click', () => {
+            selectPropertyCard(property.id);
+        });
 
         propertyMarkers.push(marker);
 
@@ -570,6 +579,7 @@ function analysePropertyLocation(propertyId) {
         return;
     }
 
+    showExplorer();
     map.closePopup();
 
     map.setView([
