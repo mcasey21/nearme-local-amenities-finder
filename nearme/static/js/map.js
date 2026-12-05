@@ -15,6 +15,14 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 // Allow users to select a search location by clicking the map
 map.on('click', function (event) {
+    
+    if (
+        typeof polygonDrawing !== 'undefined' &&
+        polygonDrawing
+    ) {
+        return;
+    }
+
     const latitude = event.latlng.lat;
     const longitude = event.latlng.lng;
 
@@ -260,7 +268,6 @@ function selectOrigin(amenity) {
         `Origin: ${amenity.name} (${amenity.category})`;
 
     document.getElementById('nearestBtn').disabled = false;
-    document.getElementById('radiusBtn').disabled = false;
 
     document.getElementById('proximityStatus').textContent =
         'Origin selected. Choose a proximity search.';
@@ -505,41 +512,6 @@ document.getElementById('nearestBtn').addEventListener(
 );
 
 
-// Search within a radius
-document.getElementById('radiusBtn').addEventListener(
-    'click',
-    function () {
-        if (!selectedOrigin) {
-            return;
-        }
-
-        const radiusKm = Number(
-            document.getElementById('radiusInput').value
-        );
-
-        if (
-            !Number.isFinite(radiusKm) ||
-            radiusKm <= 0 ||
-            radiusKm > 20
-        ) {
-            document.getElementById('proximityStatus').textContent =
-                'Enter a radius greater than 0 and no more than 20km.';
-            return;
-        }
-
-        runProximitySearch(
-            RADIUS_URL,
-            {
-                lat: Number(selectedOrigin.latitude),
-                lng: Number(selectedOrigin.longitude),
-                radius_km: radiusKm
-            },
-            'radius'
-        );
-    }
-);
-
-
 // Search amenities by name, category or address
 // Get selected categories
 function getSelectedCategories() {
@@ -699,7 +671,6 @@ document.getElementById('resetBtn').addEventListener(
         document.getElementById('originStatus').textContent =
             'Select an amenity marker to choose a search origin.';
         document.getElementById('nearestBtn').disabled = true;
-        document.getElementById('radiusBtn').disabled = true;
 
         clearProximityOverlays();
         if (locationMarker) {

@@ -1,5 +1,6 @@
 
 from django.urls import path
+from .neighbourhood import NeighbourhoodPolygonView
 
 from .views import (
     AmenityListView,
@@ -25,4 +26,5 @@ urlpatterns = [
     path('amenities/create/', AmenityCreateView.as_view(), name='amenity-create'),
     path('amenities/<int:pk>/update/', AmenityUpdateView.as_view(), name='amenity-update'),
     path('amenities/<int:pk>/delete/', AmenityDeleteView.as_view(), name='amenity-delete'),
+    path('neighbourhood/polygon/', NeighbourhoodPolygonView.as_view(),name='neighbourhood-polygon'),
 ]

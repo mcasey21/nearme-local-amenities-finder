@@ -5,10 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NearMe Property</title>
     {% load static %}
+
+    <link rel="manifest"
+      href="{% static 'pwa/manifest.json' %}">
+
+    <meta name="theme-color" content="#07583C">
+
+    <link rel="apple-touch-icon"
+        href="{% static 'pwa/icons/icon-192.png' %}">
+
+    <meta name="apple-mobile-web-app-capable"
+        content="yes">
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
     <link rel="stylesheet" href="{% static 'css/property-layout.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
 </head>
 <body>
 <header class="app-header">
@@ -105,10 +118,20 @@
             <details><summary>Map amenity categories</summary><div id="categoryFilters" class="category-filters"></div></details>
             <p id="originStatus">Select an amenity marker or click the map.</p>
             <button type="button" id="nearestBtn" class="primary" disabled>Find 10 Nearest Amenities</button>
-            <div class="radius-controls">
-                <label for="radiusInput">Search radius (km)</label>
-                <input type="number" id="radiusInput" value="2" min="0.1" max="20" step="0.1">
-                <button type="button" id="radiusBtn" class="secondary" disabled>Search Radius</button>
+            <div class="polygon-controls">
+                <h4>Custom Area Analysis</h4>
+                <p>
+                    Draw a boundary around an area to analyse
+                    its properties and nearby amenities.
+                </p>
+                <button type="button" id="drawPolygonBtn">
+                    Draw Area
+                </button>
+                <button type="button" id="clearPolygonBtn">
+                    Clear Area
+                </button>
+                <p id="polygonStatus" role="status"></p>
+                <div id="polygonResults"></div>
             </div>
             <div id="proximityStatus" role="status"></div>
             <div id="proximityResults"></div>
@@ -157,9 +180,12 @@
     </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="{% static 'js/map.js' %}"></script>
 <script src="{% static 'js/properties.js' %}"></script>
 <script src="{% static 'js/property-layout.js' %}"></script>
+<script src="{% static 'js/neighbourhood.js' %}"></script>
+<script src="{% static 'js/pwa.js' %}"></script>
 </body>
 </html>

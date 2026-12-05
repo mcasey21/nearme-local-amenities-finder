@@ -121,3 +121,96 @@ input[type=checkbox], input[type=range] { accent-color: var(--green); }
     .map-toolbar { gap: 4px; }
     .map-toolbar button { font-size: 11px; padding: 8px 10px; }
 }
+
+/* Polygon neighbourhood analysis */
+
+.polygon-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.polygon-controls p {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+#drawPolygonBtn {
+    background: #07583c;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#clearPolygonBtn {
+    background: #e5f1e9;
+    color: #07583c;
+    padding: 10px;
+    border: 1px solid #c5dbcc;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.neighbourhood-statistics {
+    margin-top: 12px;
+}
+
+.neighbourhood-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.neighbourhood-stat {
+    background: #f5f7f5;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.neighbourhood-stat span {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.neighbourhood-stat strong {
+    color: #07583c;
+    font-size: 18px;
+}
+
+.amenity-density {
+    margin: 12px 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.neighbourhood-category {
+    margin: 12px 0;
+}
+
+.neighbourhood-category-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.neighbourhood-bar {
+    height: 7px;
+    border-radius: 10px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.neighbourhood-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+}

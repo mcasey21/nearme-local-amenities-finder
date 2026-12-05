@@ -5,7 +5,23 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from django.http import FileResponse
+from django.contrib.staticfiles import finders
 
+def service_worker(request):
+
+    file_path = finders.find(
+        'pwa/service-worker.js'
+    )
+
+    response = FileResponse(
+        open(file_path, 'rb'),
+        content_type='application/javascript'
+    )
+
+    response['Cache-Control'] = 'no-cache'
+
+    return response
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -42,6 +58,20 @@ urlpatterns = [
         'accounts/logout/',
         auth_views.LogoutView.as_view(),
         name='logout',
+    ),
+
+    path(
+        'service-worker.js',
+        service_worker,
+        name='service-worker'
+    ),
+
+    path(
+        'offline/',
+        TemplateView.as_view(
+            template_name='offline.html'
+        ),
+        name='offline'
     ),
 ]
 

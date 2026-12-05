@@ -1,0 +1,27 @@
+{
+    "id": "/",
+    "name": "NearMe Property",
+    "short_name": "NearMe",
+    "description": "Discover properties across Ireland based on your lifestyle and nearby amenities.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#F5F7F5",
+    "theme_color": "#07583C",
+    "lang": "en-IE",
+    "categories": ["lifestyle", "navigation"],
+    "icons": [
+        {
+            "src": "/static/pwa/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/static/pwa/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
