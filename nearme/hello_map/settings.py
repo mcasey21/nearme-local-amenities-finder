@@ -190,3 +190,8 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'A comprehensive API for European cities with spatial capabilities.',
     'VERSION': '1.0.0',
 }
+
+# Authentication settings
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'

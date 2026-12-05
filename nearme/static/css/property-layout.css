@@ -214,3 +214,210 @@ input[type=checkbox], input[type=range] { accent-color: var(--green); }
     height: 100%;
     border-radius: 10px;
 }
+
+/* Admin property creation */
+
+#propertyFormPanel {
+    position: absolute;
+    top: 80px;
+    right: 16px;
+    width: 340px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 100px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #dce5df;
+    box-shadow: 0 6px 24px #00000020;
+    z-index: 1001;
+}
+
+#propertyFormPanel[hidden] {
+    display: none;
+}
+
+#propertyFormPanel h3 {
+    margin: 0 0 16px;
+}
+
+#propertyFormFields p {
+    margin-bottom: 12px;
+}
+
+#propertyFormFields label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+#propertyFormFields input:not([type="hidden"]),
+#propertyFormFields select,
+#propertyFormFields textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #dce5df;
+    border-radius: 7px;
+    font: inherit;
+}
+
+#savePropertyBtn,
+#cancelPropertyBtn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+#savePropertyBtn {
+    color: white;
+    background: #07583c;
+}
+
+#cancelPropertyBtn {
+    color: #07583c;
+    background: #e5f1e9;
+}
+
+#propertyLocationStatus,
+#propertyCreationStatus {
+    font-size: 13px;
+    white-space: pre-line;
+}
+
+#propertyCreationStatus {
+    color: #b91c1c;
+}
+
+.property-card {
+    cursor: pointer;
+}
+
+.property-card-content {
+    padding-right: 32px;
+}
+
+.property-focus-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* ======================================
+   Favourite Properties
+   ====================================== */
+
+.property-card {
+    position: relative;
+    cursor: pointer;
+}
+
+.property-card-content {
+    padding-right: 32px;
+}
+
+.property-focus-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+
+/* Heart positioning on property cards */
+
+.property-card .favourite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+
+/* Default heart button */
+
+.favourite-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 50%;
+    color: #64736c;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.15s, color 0.15s;
+}
+
+
+/* When hovering over the heart */
+
+.favourite-btn:hover {
+    color: #dc2626;
+    background: #fff1f2;
+    border-color: #fecaca;
+}
+
+
+/* When the property is favourited */
+
+.favourite-btn.is-favourite {
+    color: #dc2626;
+    background: #fff1f2;
+    border-color: #fecaca;
+}
+
+
+/* While saving or removing a favourite */
+
+.favourite-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+
+/* Heart inside property map popup */
+
+.popup-favourite {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+
+/* Empty saved properties section */
+
+.favourites-empty {
+    padding: 35px 20px;
+    text-align: center;
+    color: #64736c;
+}
+
+.favourites-empty span {
+    display: block;
+    font-size: 48px;
+    color: #07583c;
+}
+
+.favourites-empty h3 {
+    color: #17241e;
+}

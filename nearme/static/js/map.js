@@ -15,7 +15,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 // Allow users to select a search location by clicking the map
 map.on('click', function (event) {
-    
+
+    if (
+        typeof propertyCreationActive !== 'undefined' &&
+        propertyCreationActive
+    ) {
+        selectNewPropertyLocation(event.latlng);
+        return;
+    }
+
     if (
         typeof polygonDrawing !== 'undefined' &&
         polygonDrawing
@@ -520,53 +528,17 @@ function getSelectedCategories() {
     ).map(checkbox => checkbox.value);
 }
 
-// Filter amenities by search text and category
+// Filter amenities by selected categories
 function filterAmenities() {
-    const query = document.getElementById('searchInput')
-        .value.toLowerCase().trim();
 
     const selectedCategories = getSelectedCategories();
 
-    const filteredAmenities = citiesData.filter(amenity => {
-        const matchesCategory =
-            selectedCategories.includes(amenity.category);
-
-        const matchesSearch =
-            amenity.name.toLowerCase().includes(query) ||
-            amenity.category.toLowerCase().includes(query) ||
-            (amenity.address || '').toLowerCase().includes(query);
-
-        return matchesCategory && matchesSearch;
-    });
+    const filteredAmenities = citiesData.filter(amenity =>
+        selectedCategories.includes(amenity.category)
+    );
 
     addMarkersToMap(filteredAmenities);
-
-    const resultsDiv = document.getElementById('results');
-
-    if (query) {
-        resultsDiv.innerHTML = filteredAmenities.map(amenity => `
-            <div class="result-item"
-                onclick="goToAmenity(${amenity.id})">
-                <strong>${amenity.name}</strong>
-                <br>
-                <span>${amenity.category}</span>
-                ${amenity.address ? `<br><span>${amenity.address}</span>` : ''}
-            </div>
-        `).join('');
-
-        if (!filteredAmenities.length) {
-            resultsDiv.innerHTML = '<p>No amenities found</p>';
-        }
-    } else {
-        resultsDiv.innerHTML = '';
-    }
 }
-
-// Search input
-document.getElementById('searchInput').addEventListener(
-    'input',
-    filterAmenities
-);
 
 // Generate category checkboxes dynamically
 function buildCategoryFilters() {
@@ -664,7 +636,6 @@ document.getElementById('resetBtn').addEventListener(
     function () {
         selectedOrigin = null;
 
-        document.getElementById('searchInput').value = '';
         document.getElementById('results').innerHTML = '';
         document.getElementById('proximityResults').innerHTML = '';
         document.getElementById('proximityStatus').textContent = '';

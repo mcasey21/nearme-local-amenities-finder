@@ -1,5 +1,6 @@
 from django.contrib.gis import admin
 from .models import Property
+from .models import Favourite
 
 
 @admin.register(Property)
@@ -31,3 +32,26 @@ class PropertyAdmin(admin.GISModelAdmin):
     )
 
     ordering = ('price',)
+
+@admin.register(Favourite)
+class FavouriteAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'user',
+        'property',
+        'created_at'
+    )
+
+    search_fields = (
+        'user__username',
+        'property__title'
+    )
+
+    list_filter = (
+        'created_at',
+    )
+
+    readonly_fields = (
+        'created_at',
+    )

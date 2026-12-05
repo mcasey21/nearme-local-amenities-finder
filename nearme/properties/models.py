@@ -1,5 +1,6 @@
 from django.contrib.gis.db import models
 from django.core.validators import MinValueValidator
+from django.conf import settings
 
 
 class Property(models.Model):
@@ -93,3 +94,32 @@ class Property(models.Model):
     @property
     def longitude(self):
         return self.location.x if self.location else None
+
+class Favourite(models.Model):
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='favourites'
+    )
+
+    property = models.ForeignKey(
+        Property,
+        on_delete=models.CASCADE,
+        related_name='favourited_by'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'property'],
+                name='unique_user_favourite'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.user.username} - {self.property.title}'

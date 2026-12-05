@@ -32,12 +32,34 @@
     <nav class="main-nav" aria-label="Main navigation">
         <button type="button" class="nav-active" id="searchNav">Find a Property</button>
         <button type="button" id="explorerNav">Neighbourhood Explorer</button>
+        {% if user.is_authenticated %}
+
+            <button type="button" id="favouritesNav">
+                ♡ Favourites
+            </button>
+
+        {% endif %}
     </nav>
+    <div id="accountContext"
+        data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+        data-login-url="{% url 'login' %}"
+        hidden>
+
+        {% csrf_token %}
+
+    </div>
     <div class="account-actions">
         {% if user.is_authenticated %}
             {% if user.is_staff %}
                 <a href="/admin/">Admin</a>
                 <button type="button" id="addAmenityBtn">Add Amenity</button>
+            {% endif %}
+            {% if user.is_staff and perms.properties.add_property %}
+
+                <button type="button" id="addPropertyBtn">
+                    Add Property
+                </button>
+
             {% endif %}
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign Out</button></form>
         {% else %}
@@ -113,8 +135,6 @@
         <section id="explorerSection" class="explorer-section" hidden>
             <h2>Neighbourhood Explorer</h2>
             <p class="muted">Click the map to select a location, then explore nearby amenities.</p>
-            <label for="searchInput">Find visible amenities</label>
-            <input id="searchInput" type="text" placeholder="Search amenities...">
             <details><summary>Map amenity categories</summary><div id="categoryFilters" class="category-filters"></div></details>
             <p id="originStatus">Select an amenity marker or click the map.</p>
             <button type="button" id="nearestBtn" class="primary" disabled>Find 10 Nearest Amenities</button>
@@ -154,9 +174,7 @@
         <div class="map-toolbar">
             <button type="button" id="toggleProperties" aria-pressed="true">Properties</button>
             <button type="button" id="toggleAmenities" aria-pressed="false">Amenities</button>
-            <button type="button" id="showSchools" aria-pressed="false">Schools</button>
-            <button type="button" id="showTransport" aria-pressed="false">Transport</button>
-            <button type="button" id="legendToggle" aria-expanded="false">Layers <span id="legendArrow">▼</span></button>
+            <button type="button" id="legendToggle" aria-expanded="false">Legend <span id="legendArrow">▼</span></button>
         </div>
         <div class="map-legend" id="mapLegend" hidden>
             <h3>Amenity Legend</h3>
@@ -176,6 +194,25 @@
                 <button type="submit" class="primary">Save Amenity</button><button type="button" id="cancelAmenityBtn" class="secondary">Cancel</button>
             </form>
         </div>
+        {% if user.is_staff and perms.properties.add_property %}
+
+        <div id="propertyFormPanel" hidden>
+            <h3>Add New Property</h3>
+            <form id="createPropertyForm">
+                <div id="propertyFormFields"></div>
+                <p id="propertyLocationStatus">
+                    Click on the map to choose the property location.
+                </p>
+                <p id="propertyCreationStatus" role="status"></p>
+                <button type="submit" id="savePropertyBtn">
+                    Save Property
+                </button>
+                <button type="button" id="cancelPropertyBtn">
+                    Cancel
+                </button>
+            </form>
+        </div>
+        {% endif %}
         {% endif %}
     </section>
 </main>
@@ -186,6 +223,8 @@
 <script src="{% static 'js/properties.js' %}"></script>
 <script src="{% static 'js/property-layout.js' %}"></script>
 <script src="{% static 'js/neighbourhood.js' %}"></script>
+<script src="{% static 'js/property-admin.js' %}"></script>
+<script src="{% static 'js/favourites.js' %}"></script>
 <script src="{% static 'js/pwa.js' %}"></script>
 </body>
 </html>

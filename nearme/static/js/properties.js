@@ -217,6 +217,12 @@ function createPropertyPopup(property) {
     return `
         <div class="property-popup">
 
+        <div class="popup-favourite">
+
+            ${createFavouriteButton(property.id)}
+
+        </div>
+
             ${property.is_demo
                 ? '<span class="demo-label">Demonstration listing</span>'
                 : ''}
@@ -572,7 +578,19 @@ function resetPropertyFilters() {
 function analysePropertyLocation(propertyId) {
 
     const property = propertiesData.find(
-        item => item.id === propertyId
+
+        p => Number(p.id) === Number(propertyId)
+
+    ) || (
+
+        typeof favouriteProperties !== 'undefined'
+
+            ? favouriteProperties.find(
+                p => Number(p.id) === Number(propertyId)
+            )
+
+            : undefined
+
     );
 
     if (!property) {

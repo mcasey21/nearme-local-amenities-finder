@@ -1,16 +1,30 @@
-const CACHE_NAME = 'nearme-v2';
+const CACHE_NAME = 'nearme-v5';
 
 const APP_ASSETS = [
     '/offline/',
+
+    // Stylesheets
     '/static/css/property-layout.css',
+
+    // Main application JavaScript
     '/static/js/map.js',
     '/static/js/properties.js',
     '/static/js/property-layout.js',
+
+    // Neighbourhood analysis
+    '/static/js/neighbourhood.js',
+
+    // Property administration
+    '/static/js/property-admin.js',
+
+    // Favourite properties
+    '/static/js/favourites.js',
+
+    // Progressive Web Application
     '/static/js/pwa.js',
     '/static/pwa/manifest.json',
     '/static/pwa/icons/icon-192.png',
-    '/static/pwa/icons/icon-512.png',
-    '/static/js/neighbourhood.js',
+    '/static/pwa/icons/icon-512.png'
 ];
 
 

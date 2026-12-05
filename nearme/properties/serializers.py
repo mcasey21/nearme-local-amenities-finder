@@ -1,6 +1,6 @@
 from rest_framework import serializers
-
 from .models import Property
+from .models import Favourite
 
 
 class PropertySerializer(serializers.ModelSerializer):
@@ -41,4 +41,17 @@ class PropertySerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
             'lifestyle_score',
+        ]
+
+class FavouriteSerializer(serializers.ModelSerializer):
+
+    property = PropertySerializer(read_only=True)
+
+    class Meta:
+        model = Favourite
+
+        fields = [
+            'id',
+            'property',
+            'created_at'
         ]
