@@ -199,26 +199,48 @@ Screenshots from the project are included in `submission_evidence/`.
 
 ## Screenshots
 
-### Main Application
-The NearMe Local Amenities Finder displaying amenity locations across Dundalk.
+### Main Interface
+The main property discovery interface featuring interactive mapping, property listings and search filters.
 
-![NearMe main map](screenshots/nearme-map.png)
+![Main Interface](nearme/docs/screenshots/main-interface.png)
 
-### Spatial Search
-Example of a spatial search displaying nearby amenities and search results.
+### Property Filtering
+Filtering properties based on location, price, property type and other property characteristics.
 
-![NearMe spatial search](screenshots/nearme-spatial-search.png)
+![Property Filtering](nearme/docs/screenshots/property-filtering.png)
 
-### Amenity Details
-Example of an amenity marker selected on the map, displaying its information.
+### Amenity Filtering
+Advanced spatial filtering based on property proximity to selected amenity categories.
 
-![NearMe amenity details](screenshots/nearme-amenity-details.png)
+![Amenity Filtering](nearme/docs/screenshots/amenity-filtering.png)
 
-### Database
-PostgreSQL/PostGIS database showing the stored amenity records in pgAdmin.
+### Personalised Lifestyle Scoring
+Property ranking based on user-defined lifestyle preferences and proximity to relevant amenities.
 
-![NearMe database](screenshots/nearme-database.png)
+![Lifestyle Scoring](nearme/docs/screenshots/lifestyle-score.png)
 
-## License and attribution
+### Nearby Amenities
+Spatial proximity analysis displaying nearby amenities and their geographical distances.
 
-This project was developed for the Location-Based Services assignment at Technological University Dublin. It uses Django, PostgreSQL/PostGIS, Leaflet and OpenStreetMap. Review the relevant licenses and attribution requirements for third-party software and map data before redistributing or deploying the application.
+![Nearby Amenities](nearme/docs/screenshots/nearby-amenities.png)
+
+### Polygon-Based Neighbourhood Analysis
+Custom geographical area selection with property statistics, amenity breakdowns and neighbourhood analysis.
+
+![Polygon Analysis](nearme/docs/screenshots/polygon-analysis.png)
+
+### Saved Properties
+Persistent property favourites associated with individual user accounts.
+
+![Saved Properties](nearme/docs/screenshots/saved-properties.png)
+
+### User Authentication
+The NearMe login interface providing access to personalised application functionality.
+
+![Login Page](nearme/docs/screenshots/login-page.png)
+
+### Administrator Property Creation
+Administrator functionality for creating property listings and selecting geographical coordinates directly on the map.
+
+![Property Creation](nearme/docs/screenshots/property-add.png)
+
