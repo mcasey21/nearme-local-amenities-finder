@@ -572,55 +572,55 @@ requiring an application store.
 4. Confirm the installation.
 5. Launch NearMe from the application launcher.
 
-<!--
-![NearMe Mobile Interface](docs/screenshots/mobile-interface.png)
-
-![NearMe PWA Installation](docs/screenshots/pwa-installation.png)
--->
-
 ---
 
 ## Application Screenshots
 
-<!-- Uncomment each screenshot after adding the corresponding image.
+### Main Interface
+The main property discovery interface featuring interactive mapping, property listings and search filters.
 
-### Main Property Search Interface
+![Main Interface](nearme/docs/screenshots/main-interface.png)
 
-![Main Interface](docs/screenshots/main-interface.png)
+### Property Filtering
+Filtering properties based on location, price, property type and other property characteristics.
 
-### Advanced Spatial Filtering
+![Property Filtering](nearme/docs/screenshots/property-filtering.png)
 
-![Spatial Filtering](docs/screenshots/spatial-filtering.png)
+### Amenity Filtering
+Advanced spatial filtering based on property proximity to selected amenity categories.
 
-### Lifestyle Scoring
+![Amenity Filtering](nearme/docs/screenshots/amenity-filtering.png)
 
-![Lifestyle Scoring](docs/screenshots/lifestyle-scoring.png)
+### Personalised Lifestyle Scoring
+Property ranking based on user-defined lifestyle preferences and proximity to relevant amenities.
 
-### Nearest Amenity Analysis
+![Lifestyle Scoring](nearme/docs/screenshots/lifestyle-score.png)
 
-![Nearest Amenities](docs/screenshots/nearest-amenities.png)
+### Nearby Amenities
+Spatial proximity analysis displaying nearby amenities and their geographical distances.
 
-### Polygon Neighbourhood Analysis
+![Nearby Amenities](nearme/docs/screenshots/nearby-amenities.png)
 
-![Polygon Analysis](docs/screenshots/polygon-analysis.png)
+### Polygon-Based Neighbourhood Analysis
+Custom geographical area selection with property statistics, amenity breakdowns and neighbourhood analysis.
 
-### Property Favourites
+![Polygon Analysis](nearme/docs/screenshots/polygon-analysis.png)
 
-![Property Favourites](docs/screenshots/favourites.png)
+### Saved Properties
+Persistent property favourites associated with individual user accounts.
 
-### Administration
+![Saved Properties](nearme/docs/screenshots/saved-properties.png)
 
-![Property Administration](docs/screenshots/administration.png)
+### User Authentication
+The NearMe login interface providing access to personalised application functionality.
 
-### Mobile Application
+![Login Page](nearme/docs/screenshots/login-page.png)
 
-![Mobile Interface](docs/screenshots/mobile-interface.png)
+### Administrator Property Creation
+Administrator functionality for creating property listings and selecting geographical coordinates directly on the map.
 
-### Azure Deployment
+![Property Creation](nearme/docs/screenshots/property-add.png)
 
-![Azure Deployment](docs/screenshots/azure-deployment.png)
-
--->
 
 ---
 
@@ -701,24 +701,6 @@ The completed CA2 application is available on the `ca2-property` branch.
 - [Gunicorn Documentation](https://docs.gunicorn.org/)
 - [WhiteNoise Documentation](https://whitenoise.readthedocs.io/)
 - [MDN Progressive Web Apps](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
-
----
-
-## Author
-
-**Michael Casey**
-
-Technological University Dublin
-
-Computer Science (Infrastructure) - TU857
-
-Year 4 | Academic Year 2026/2027
-
-**Module:** Advanced Web Mapping
-
-**Assessment:** Continuous Assessment 2
-
-**Project:** NearMe Property
 
 ---
 
