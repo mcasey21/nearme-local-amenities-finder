@@ -1,0 +1,86 @@
+{% extends 'registration/base.html' %}
+
+{% block title %}
+    Register | NearMe Property
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-heading">
+
+    <h1>Create an account</h1>
+
+    <p>
+        Discover neighbourhoods and save your favourite properties.
+    </p>
+
+</div>
+
+{% if form.non_field_errors %}
+
+    <div class="auth-error">
+        {{ form.non_field_errors }}
+    </div>
+
+{% endif %}
+
+<form method="post" class="auth-form">
+
+    {% csrf_token %}
+
+    {% for field in form %}
+
+        <div class="form-field">
+
+            <label for="{{ field.id_for_label }}">
+
+                {{ field.label }}
+
+            </label>
+
+            {{ field }}
+
+            {% if field.errors %}
+
+                <div class="field-error">
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endif %}
+
+            {% if field.name == 'password1' %}
+
+                <small class="field-help">
+
+                    Use at least 8 characters and avoid
+                    common or entirely numeric passwords.
+
+                </small>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+    <button type="submit" class="auth-button">
+
+        Create Account
+
+    </button>
+
+</form>
+
+<p class="auth-switch">
+
+    Already have an account?
+
+    <a href="{% url 'login' %}">
+        Sign In
+    </a>
+
+</p>
+
+{% endblock %}

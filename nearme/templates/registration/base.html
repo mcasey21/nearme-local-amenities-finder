@@ -1,0 +1,64 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#07583c">
+
+    <title>{% block title %}NearMe Property{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/auth.css' %}">
+
+    <link rel="icon"
+          href="{% static 'pwa/icons/icon-192.png' %}">
+
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-card">
+
+            <a href="{% url 'map_home' %}"
+               class="auth-brand">
+
+                <img
+                    src="{% static 'pwa/icons/icon-192.png' %}"
+                    alt="NearMe">
+
+                <span>NearMe Property</span>
+
+            </a>
+
+            {% block content %}
+            {% endblock %}
+
+            <a href="{% url 'map_home' %}"
+               class="back-link">
+
+                ← Back to property search
+
+            </a>
+
+        </section>
+
+        <footer class="auth-footer">
+
+            NearMe Property · Discover your next neighbourhood
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

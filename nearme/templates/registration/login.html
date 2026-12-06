@@ -1,0 +1,83 @@
+{% extends 'registration/base.html' %}
+
+{% block title %}
+    Sign In | NearMe Property
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-heading">
+
+    <h1>Welcome back</h1>
+
+    <p>
+        Sign in to access your saved properties.
+    </p>
+
+</div>
+
+{% if form.non_field_errors %}
+
+    <div class="auth-error">
+
+        {{ form.non_field_errors }}
+
+    </div>
+
+{% endif %}
+
+<form method="post" class="auth-form">
+
+    {% csrf_token %}
+
+    <div class="form-field">
+
+        <label for="{{ form.username.id_for_label }}">
+            Username
+        </label>
+
+        {{ form.username }}
+
+        {{ form.username.errors }}
+
+    </div>
+
+    <div class="form-field">
+
+        <label for="{{ form.password.id_for_label }}">
+            Password
+        </label>
+
+        {{ form.password }}
+
+        {{ form.password.errors }}
+
+    </div>
+
+    {% if next %}
+
+        <input type="hidden"
+               name="next"
+               value="{{ next }}">
+
+    {% endif %}
+
+    <button type="submit" class="auth-button">
+
+        Sign In
+
+    </button>
+
+</form>
+
+<p class="auth-switch">
+
+    Don't have an account?
+
+    <a href="{% url 'register' %}">
+        Register
+    </a>
+
+</p>
+
+{% endblock %}

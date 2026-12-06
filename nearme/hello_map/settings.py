@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     'cities_api',
 
     'properties',
+
+    'accounts',
 ]
 
 MIDDLEWARE = [
