@@ -1,0 +1,86 @@
+services:
+
+  db:
+    image: postgis/postgis:16-3.4
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  web:
+    build: .
+
+    restart: unless-stopped
+
+    command: >
+      sh -c "
+      python manage.py migrate &&
+      python manage.py collectstatic --noinput &&
+      exec gunicorn hello_map.wsgi:application
+      --bind 0.0.0.0:8000
+      --workers 2
+      --threads 2
+      --timeout 120
+      --access-logfile -
+      --error-logfile -
+      "
+
+    expose:
+      - "8000"
+
+    environment:
+      DATABASE_NAME: ${POSTGRES_DB}
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DEBUG: "False"
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME}
+      DJANGO_SETTINGS_MODULE: hello_map.settings_production
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+  caddy:
+    image: caddy:2-alpine
+
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME}
+
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    depends_on:
+      - web
+
+
+volumes:
+  postgis_data:
+  caddy_data:
+  caddy_config:

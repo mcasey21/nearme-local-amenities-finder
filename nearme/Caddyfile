@@ -1,0 +1,7 @@
+{$PUBLIC_HOSTNAME} {
+
+    encode gzip
+
+    reverse_proxy web:8000
+
+}

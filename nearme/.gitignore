@@ -35,3 +35,5 @@ __MACOSX__/
 .pytest_cache/
 .coverage
 htmlcov/
+# Production secrets
+.env.production

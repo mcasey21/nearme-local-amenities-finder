@@ -11,3 +11,7 @@ __MACOSX/
 screenshots/
 staticfiles/
 *.zip
+data/raw/
+*.pem
+*.key
+
